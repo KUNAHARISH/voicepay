@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceBank - Banking for the Illiterate</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .feature-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .feature-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #764ba2;
+        }
+        
+        .result {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .developer-info {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            color: #666;
+        }
+        
+        .developer-info strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 VoiceBank</h1>
+        <p class="tagline">Banking in Your Voice, Banking in Your Language</p>
+        
+        <div class="feature-box">
+            <h3>✨ Features</h3>
+            <ul>
+                <li>Voice-based banking in Hindi, Telugu, Tamil, English</li>
+                <li>Check balance via voice command</li>
+                <li>Transfer money with Razorpay</li>
+                <li>Pay utility bills</li>
+                <li>Zero-UI design for illiterate users</li>
+            </ul>
+        </div>
+        
+        <div class="feature-box">
+            <h3>🧪 Test User</h3>
+            <p><strong>User ID:</strong> USER001</p>
+            <p><strong>Name:</strong> Kuna Harish</p>
+            <p><strong>Phone:</strong> 9876543210</p>
+            <p><strong>PIN:</strong> 1234</p>
+            <p><strong>Balance:</strong> ₹25,000</p>
+        </div>
+        
+        <button class="btn" onclick="checkBalance()">Check Balance</button>
+        <button class="btn" onclick="transferMoney()">Transfer ₹500</button>
+        <button class="btn" onclick="payBill()">Pay Electricity Bill</button>
+        
+        <div class="result" id="result"></div>
+        
+        <div class="developer-info">
+            <p><strong>Developer:</strong> Kuna Harish</p>
+            <p>3rd Year B.Tech (AI & ML)</p>
+            <p>Sri Sivani Engineering College</p>
+            <p>Amadalavalasa, Srikakulam, AP</p>
+        </div>
+    </div>
+    
+    <script>
+        async function checkBalance() {
+            const result = document.getElementById('result');
+            result.style.display = 'block';
+            result.innerHTML = 'Loading...';
+            
+            try {
+                const response = await fetch('/api/banking/balance', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: 'USER001',
+                        language: 'hindi'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    result.innerHTML = `
+                        <h3>✅ Balance Check Successful</h3>
+                        <p><strong>Balance:</strong> ₹${data.balance}</p>
+                        <p><strong>Account:</strong> ${data.account_number}</p>
+                        <p><strong>Response:</strong> ${data.text}</p>
+                        <audio controls src="${data.audio_url}"></audio>
+                    `;
+                } else {
+                    result.innerHTML = `<h3>❌ Error:</h3><p>${data.error}</p>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<h3>❌ Error:</h3><p>${error.message}</p>`;
+            }
+        }
+        
+        async function transferMoney() {
+            const result = document.getElementById('result');
+            result.style.display = 'block';
+            result.innerHTML = 'Processing transfer...';
+            
+            try {
+                const response = await fetch('/api/banking/transfer', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: 'USER001',
+                        to_account: '0987654321',
+                        amount: 500,
+                        language: 'hindi'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    result.innerHTML = `
+                        <h3>✅ Transfer Successful</h3>
+                        <p><strong>Amount:</strong> ₹${data.amount}</p>
+                        <p><strong>To Account:</strong> ${data.to_account}</p>
+                        <p><strong>New Balance:</strong> ₹${data.new_balance}</p>
+                        <p><strong>Transaction ID:</strong> ${data.transaction_id}</p>
+                        <audio controls src="${data.audio_url}"></audio>
+                    `;
+                } else {
+                    result.innerHTML = `<h3>❌ Error:</h3><p>${data.error}</p>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<h3>❌ Error:</h3><p>${error.message}</p>`;
+            }
+        }
+        
+        async function payBill() {
+            const result = document.getElementById('result');
+            result.style.display = 'block';
+            result.innerHTML = 'Processing bill payment...';
+            
+            try {
+                const response = await fetch('/api/banking/pay-bill', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: 'USER001',
+                        bill_type: 'electricity',
+                        amount: 200,
+                        language: 'hindi'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    result.innerHTML = `
+                        <h3>✅ Bill Payment Successful</h3>
+                        <p><strong>Bill Type:</strong> ${data.bill_type}</p>
+                        <p><strong>Amount:</strong> ₹${data.amount}</p>
+                        <p><strong>New Balance:</strong> ₹${data.new_balance}</p>
+                        <p><strong>Transaction ID:</strong> ${data.transaction_id}</p>
+                        <audio controls src="${data.audio_url}"></audio>
+                    `;
+                } else {
+                    result.innerHTML = `<h3>❌ Error:</h3><p>${data.error}</p>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<h3>❌ Error:</h3><p>${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

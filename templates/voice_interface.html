@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceBank - Voice Banking Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .tagline {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .voice-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 4em;
+            cursor: pointer;
+            margin: 30px auto;
+            display: block;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .voice-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+        
+        .voice-button:active {
+            transform: scale(0.95);
+        }
+        
+        .voice-button.listening {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+        
+        .status.listening {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .status.processing {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .status.success {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .status.error {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+        
+        .transcription {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .transcription h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .response {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .response h3 {
+            color: #388e3c;
+            margin-bottom: 10px;
+        }
+        
+        .language-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .lang-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .lang-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .lang-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .face-auth-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .face-auth-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #764ba2;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        audio {
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .instructions {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .instructions h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+        
+        .developer-info {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>VoiceBank</h1>
+        <p class="tagline">Banking in Your Voice, Banking in Your Language</p>
+        
+        <!-- Language Selection -->
+        <div class="language-selector">
+            <button class="lang-btn active" onclick="selectLanguage('hi')">Hindi</button>
+            <button class="lang-btn" onclick="selectLanguage('te')">Telugu</button>
+            <button class="lang-btn" onclick="selectLanguage('ta')">Tamil</button>
+            <button class="lang-btn" onclick="selectLanguage('en')">English</button>
+        </div>
+        
+        <!-- Face Authentication Section (Disabled) -->
+        <div class="face-auth-section">
+            <h3>Security</h3>
+            <p>User ID: <strong id="userId">USER001</strong></p>
+            <p style="color: #ffc107; margin-top: 10px;">Face authentication disabled for demo. Using voice commands only.</p>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="instructions">
+            <h4>Voice Commands You Can Say:</h4>
+            <ul>
+                <li><strong>Hindi:</strong> "mera balance batao", "500 rupaye bhejo", "bijli ka bill bharo"</li>
+                <li><strong>Telugu:</strong> "naa balance cheppandi", "dabbu pampandi", "bill chellinchandii"</li>
+                <li><strong>Tamil:</strong> "en balance sollungal", "panam anuppu", "bill seluthu"</li>
+                <li><strong>English:</strong> "Check my balance", "Send money", "Pay bill"</li>
+            </ul>
+        </div>
+        
+        <!-- Voice Button -->
+        <button class="voice-button" id="voiceBtn" onclick="startVoiceCommand()">
+            MIC
+        </button>
+        <p style="text-align: center; color: #666;">Click to Start/Stop Recording</p>
+        
+        <!-- Status Display -->
+        <div class="status" id="status" style="display: none;">
+            Ready to listen...
+        </div>
+        
+        <!-- Transcription Display -->
+        <div class="transcription" id="transcription">
+            <h3>You said:</h3>
+            <p id="transcriptionText"></p>
+            <p><strong>Detected Language:</strong> <span id="detectedLang"></span></p>
+        </div>
+        
+        <!-- Response Display -->
+        <div class="response" id="response">
+            <h3>VoiceBank Response:</h3>
+            <p id="responseText"></p>
+            <audio id="responseAudio" controls></audio>
+        </div>
+        
+        <!-- Developer Info -->
+        <div class="developer-info">
+            <p><strong>Developer:</strong> Kuna Harish</p>
+            <p>3rd Year B.Tech (AI & ML)</p>
+            <p>Sri Sivani Engineering College</p>
+            <p>Krishnapuram, Amadalavalasa, Srikakulam, AP</p>
+        </div>
+    </div>
+    
+    <script>
+        let selectedLanguage = 'hi';
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+        
+        function selectLanguage(lang) {
+            selectedLanguage = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        async function startVoiceCommand() {
+            const voiceBtn = document.getElementById('voiceBtn');
+            const status = document.getElementById('status');
+            
+            if (!isRecording) {
+                // Start recording
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    
+                    mediaRecorder.ondataavailable = (event) => {
+                        audioChunks.push(event.data);
+                    };
+                    
+                    mediaRecorder.onstop = async () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        await processVoiceCommand(audioBlob);
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+                    
+                    mediaRecorder.start();
+                    isRecording = true;
+                    
+                    voiceBtn.classList.add('listening');
+                    voiceBtn.textContent = 'STOP';
+                    status.style.display = 'block';
+                    status.className = 'status listening';
+                    status.textContent = 'Listening... Speak now!';
+                    
+                } catch (error) {
+                    alert('Microphone access denied. Please allow microphone access.');
+                }
+            } else {
+                // Stop recording
+                mediaRecorder.stop();
+                isRecording = false;
+                
+                voiceBtn.classList.remove('listening');
+                voiceBtn.textContent = 'MIC';
+                status.className = 'status processing';
+                status.textContent = 'Processing your command...';
+            }
+        }
+        
+        async function processVoiceCommand(audioBlob) {
+            const userId = document.getElementById('userId').textContent;
+            const status = document.getElementById('status');
+            const transcription = document.getElementById('transcription');
+            const response = document.getElementById('response');
+            
+            try {
+                const formData = new FormData();
+                formData.append('audio', audioBlob, 'voice_command.wav');
+                formData.append('user_id', userId);
+                formData.append('language', selectedLanguage);
+                
+                const res = await fetch('/api/voice/voice-command', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    // Show transcription
+                    transcription.style.display = 'block';
+                    document.getElementById('transcriptionText').textContent = data.transcription;
+                    document.getElementById('detectedLang').textContent = data.detected_language;
+                    
+                    // Show response
+                    response.style.display = 'block';
+                    document.getElementById('responseText').textContent = data.response_text;
+                    document.getElementById('responseAudio').src = data.audio_url;
+                    
+                    // Play audio automatically
+                    document.getElementById('responseAudio').play();
+                    
+                    status.className = 'status success';
+                    status.textContent = 'Command executed successfully!';
+                } else {
+                    status.className = 'status error';
+                    status.textContent = 'Error: ' + data.error;
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.textContent = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

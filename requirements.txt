@@ -1,0 +1,12 @@
+Flask
+flask-cors
+SpeechRecognition
+pyttsx3
+opencv-python
+face-recognition
+numpy
+gtts
+python-dotenv
+Pillow
+PyAudio
+razorpay
